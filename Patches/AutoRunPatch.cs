@@ -4,7 +4,7 @@ using HarmonyLib;
 using SPT.Reflection.Patching;
 using UnityEngine;
 
-using KeyHandler = GClass2174;
+using KeyHandler = GClass2412;
 
 namespace AutoRun
 {
@@ -22,7 +22,7 @@ namespace AutoRun
         public static bool Prefix(KeyHandler __instance, KeyCode ___Key)
         {
             bool forwardsKey = Plugin.ForwardKeys.Contains(___Key);
-            bool backwardsKey = forwardsKey ? false : Plugin.BackwardKeys.Contains(___Key);
+            bool backwardsKey = !forwardsKey && Plugin.BackwardKeys.Contains(___Key);
 
             if (!forwardsKey && !backwardsKey)
             {
