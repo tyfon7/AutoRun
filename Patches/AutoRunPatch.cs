@@ -4,8 +4,6 @@ using HarmonyLib;
 using SPT.Reflection.Patching;
 using UnityEngine;
 
-using KeyHandler = GClass2412;
-
 namespace AutoRun
 {
     public class AutoRunPatch : ModulePatch
@@ -15,14 +13,14 @@ namespace AutoRun
 
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(KeyHandler), nameof(KeyHandler.Update));
+            return AccessTools.Method(typeof(InputKey), nameof(InputKey.Update));
         }
 
         [PatchPrefix]
-        public static bool Prefix(KeyHandler __instance, KeyCode ___Key)
+        public static bool Prefix(InputKey __instance)
         {
-            bool forwardsKey = Plugin.ForwardKeys.Contains(___Key);
-            bool backwardsKey = !forwardsKey && Plugin.BackwardKeys.Contains(___Key);
+            bool forwardsKey = Plugin.ForwardKeys.Contains(__instance.Key);
+            bool backwardsKey = !forwardsKey && Plugin.BackwardKeys.Contains(__instance.Key);
 
             if (!forwardsKey && !backwardsKey)
             {
@@ -37,7 +35,7 @@ namespace AutoRun
                 CanChange = false;
             }
 
-            bool actuallyPressed = Input.GetKey(___Key);
+            bool actuallyPressed = Input.GetKey(__instance.Key);
 
             // If the normal move keybind and autorun keybind overlap, you might cancel the autorun as you press it
             // So wait until the autorun key is no longer pressed before the normal key can cancel it
