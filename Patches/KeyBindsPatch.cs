@@ -2,7 +2,8 @@
 using System.Reflection;
 using EFT.InputSystem;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using SPTushonka.Reflection.Patching;
 
 namespace AutoRun
 {
@@ -14,7 +15,7 @@ namespace AutoRun
         }
 
         [PatchPostfix]
-        public static void Postfix(AxisGroup[] settingsAxisGroups)
+        public static void Postfix(Il2CppReferenceArray<AxisGroup> settingsAxisGroups)
         {
             var axisPairs = settingsAxisGroups.Where(g => g.axisName == EAxis.MoveY).SelectMany(g => g.pairs);
             Plugin.ForwardKeys = axisPairs.SelectMany(pairs => pairs.positive.keyCode).ToList();

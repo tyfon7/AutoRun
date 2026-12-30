@@ -1,14 +1,14 @@
 ﻿using System.Reflection;
 using EFT.InputSystem;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 
 namespace AutoRun
 {
     public class AutoRunPatch : ModulePatch
     {
-        private static bool Active = false;
+        private static bool Autorunning = false;
         private static bool CanChange = true;
 
         protected override MethodBase GetTargetMethod()
@@ -31,7 +31,7 @@ namespace AutoRun
             // Once it's set, don't let it change again until the keybind is not pressed
             if (Settings.AutoRunKeyBind.Value.IsDown() && CanChange)
             {
-                Active = !Active;
+                Autorunning = !Autorunning;
                 CanChange = false;
             }
 
@@ -44,21 +44,18 @@ namespace AutoRun
                 CanChange = true;
                 if (actuallyPressed)
                 {
-                    Active = false;
+                    Autorunning = false;
                 }
             }
 
-            int value;
-            if (forwardsKey)
+            // Unless autorun is holding this key down, the normal update does the right thing
+            if (!forwardsKey || !Autorunning || actuallyPressed)
             {
-                value = Active || actuallyPressed ? 1 : 0;
-            }
-            else
-            {
-                value = actuallyPressed ? 1 : 0;
+                return true;
             }
 
-            __instance.Press = InputManager.UpdateInputMatrix[value, (int)__instance.Press];
+            // Same transitions as the "pressed" row of InputManager.UpdateInputMatrix, which is a 2D array and not usable through Il2CppInterop
+            __instance.Press = __instance.Press is EKeyPress.Down or EKeyPress.Hold ? EKeyPress.Hold : EKeyPress.Down;
             return false;
         }
     }
